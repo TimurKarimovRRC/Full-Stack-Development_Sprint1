@@ -1,4 +1,5 @@
 import { adventurerData } from "../data/adventurers";
+import { apiBaseUrl } from "../services/apiConfig";
 import type { Adventurer, AdventurerInput } from "../types/adventurer";
 
 let adventurers: Adventurer[] = structuredClone(adventurerData);
@@ -13,7 +14,7 @@ function notifyChanges() {
 
 export const adventurerRepo = {
     async fetchAll(signal?: AbortSignal): Promise<Adventurer[]> {
-        const response = await fetch("/api/adventurers", { signal });
+        const response = await fetch(`${apiBaseUrl}/api/adventurers`, { signal });
 
         if (!response.ok) {
             throw new Error(`Unable to load adventurers (${response.status}).`);
@@ -40,7 +41,7 @@ export const adventurerRepo = {
     },
 
     async create(input: AdventurerInput): Promise<Adventurer> {
-        const response = await fetch("/api/adventurers", {
+        const response = await fetch(`${apiBaseUrl}/api/adventurers`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(input),
@@ -58,7 +59,7 @@ export const adventurerRepo = {
     },
 
    async update(id: number, input: AdventurerInput): Promise<Adventurer> {
-    const response = await fetch(`/api/adventurers/${id}`, {
+    const response = await fetch(`${apiBaseUrl}/api/adventurers/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
@@ -79,7 +80,7 @@ export const adventurerRepo = {
 },
 
     async remove(id: number): Promise<void> {
-    const response = await fetch(`/api/adventurers/${id}`, {
+    const response = await fetch(`${apiBaseUrl}/api/adventurers/${id}`, {
         method: "DELETE",
     });
 
