@@ -1,5 +1,7 @@
 import type { Assignment } from "../types/assignments";
-const API_BASE_URL = "/api/v1";
+import { apiBaseUrl } from "../services/apiConfig";
+
+const API_BASE_URL = `${apiBaseUrl}/api/v1`;
 
 export const assignmentRepository = {
 
