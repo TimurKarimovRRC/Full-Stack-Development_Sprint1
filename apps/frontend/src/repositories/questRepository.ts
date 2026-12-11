@@ -1,6 +1,5 @@
 import type { NewQuest, Quest } from "../types/quest";
-
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "") ?? "";
+import { apiBaseUrl } from "../services/apiConfig";
 
 async function sendRequest(path: string, init?: RequestInit): Promise<Response> {
     const response = await fetch(`${apiBaseUrl}/api/quests${path}`, init);
