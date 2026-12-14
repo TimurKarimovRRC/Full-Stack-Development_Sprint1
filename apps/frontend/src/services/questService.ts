@@ -1,4 +1,5 @@
 import { questRepository } from "../repositories/questRepository";
+import type { AuthenticatedFetch } from "../repositories/questRepository";
 import type { NewQuest, Quest, QuestDifficulty } from "../types/quest";
 
 const questDifficulties: QuestDifficulty[] = [
@@ -36,6 +37,32 @@ function normalizeQuest(quest: NewQuest): NewQuest {
 export const questService = {
     getAll(): Promise<Quest[]> {
         return questRepository.getAll();
+    },
+
+    getFavorites(authenticatedFetch: AuthenticatedFetch): Promise<Quest[]> {
+        return questRepository.getFavorites(authenticatedFetch);
+    },
+
+    addFavorite(
+        id: number,
+        authenticatedFetch: AuthenticatedFetch,
+    ): Promise<Quest> {
+        if (!Number.isInteger(id) || id <= 0) {
+            throw new Error("Quest ID must be a positive integer.");
+        }
+
+        return questRepository.addFavorite(id, authenticatedFetch);
+    },
+
+    removeFavorite(
+        id: number,
+        authenticatedFetch: AuthenticatedFetch,
+    ): Promise<void> {
+        if (!Number.isInteger(id) || id <= 0) {
+            throw new Error("Quest ID must be a positive integer.");
+        }
+
+        return questRepository.removeFavorite(id, authenticatedFetch);
     },
 
     async create(quest: NewQuest): Promise<Quest> {

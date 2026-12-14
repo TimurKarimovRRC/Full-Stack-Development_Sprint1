@@ -1,3 +1,4 @@
+import { SignInButton } from "@clerk/react";
 import { useQuests } from "../../hooks/useQuests";
 export type { Quest } from "../../types/quest";
 
@@ -5,7 +6,18 @@ export type { Quest } from "../../types/quest";
  * Renders quests loaded through the quest hook instead of receiving app-level quest props.
  */
 export function QuestBoards() {
-    const { quests, isLoading, error } = useQuests();
+    const {
+        quests,
+        favoriteIds,
+        pendingFavoriteIds,
+        isLoading,
+        isAuthLoaded,
+        isSignedIn,
+        isFavoritesLoading,
+        error,
+        favoriteError,
+        toggleFavorite,
+    } = useQuests();
 
     if (isLoading) {
         return <p role="status">Loading quests...</p>;
@@ -22,8 +34,19 @@ export function QuestBoards() {
                     <p className="eyebrow">Available contracts</p>
                     <h2>Quests</h2>
                 </div>
-                <span className="quest-count">{quests.length} quests</span>
+                <div className="quest-board__actions">
+                    <span className="quest-count">{quests.length} quests</span>
+                    {isAuthLoaded && !isSignedIn && (
+                        <SignInButton mode="modal">
+                            <button className="quest-sign-in">
+                                Sign in to save favorites
+                            </button>
+                        </SignInButton>
+                    )}
+                </div>
             </div>
+
+            {favoriteError && <p role="alert">{favoriteError}</p>}
 
             <ul className="quest-list">
                 {quests.map((quest) => (
@@ -36,6 +59,24 @@ export function QuestBoards() {
                         </div>
 
                         <h3>{quest.title}</h3>
+                        {isSignedIn && (
+                            <button
+                                className="quest-favorite-button"
+                                type="button"
+                                aria-pressed={favoriteIds.has(quest.id)}
+                                disabled={
+                                    isFavoritesLoading ||
+                                    pendingFavoriteIds.has(quest.id)
+                                }
+                                onClick={() => void toggleFavorite(quest.id)}
+                            >
+                                {pendingFavoriteIds.has(quest.id)
+                                    ? "Saving..."
+                                    : favoriteIds.has(quest.id)
+                                        ? "Remove favorite"
+                                        : "Add favorite"}
+                            </button>
+                        )}
                         <p>{quest.description}</p>
 
                         <div className="quest-card__footer">
@@ -43,7 +84,7 @@ export function QuestBoards() {
                             <strong>{quest.reward}</strong>
                         </div>
                     </li>
-            ))}
+                ))}
             </ul>
         </section>
     );

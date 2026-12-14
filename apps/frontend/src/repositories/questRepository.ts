@@ -1,9 +1,12 @@
 import type { NewQuest, Quest } from "../types/quest";
 import { apiBaseUrl } from "../services/apiConfig";
 
-async function sendRequest(path: string, init?: RequestInit): Promise<Response> {
-    const response = await fetch(`${apiBaseUrl}/api/quests${path}`, init);
+export type AuthenticatedFetch = (
+    path: string,
+    options?: RequestInit,
+) => Promise<Response>;
 
+async function checkResponse(response: Response): Promise<Response> {
     if (!response.ok) {
         let detail = response.statusText;
         try {
@@ -26,8 +29,31 @@ async function sendRequest(path: string, init?: RequestInit): Promise<Response> 
     return response;
 }
 
+async function sendRequest(path: string, init?: RequestInit): Promise<Response> {
+    const response = await fetch(`${apiBaseUrl}/api/quests${path}`, init);
+    return checkResponse(response);
+}
+
+async function sendAuthenticatedRequest(
+    authenticatedFetch: AuthenticatedFetch,
+    path: string,
+    init?: RequestInit,
+): Promise<Response> {
+    const response = await authenticatedFetch(`/api/quests${path}`, init);
+    return checkResponse(response);
+}
+
 async function sendJson<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await sendRequest(path, init);
+    return response.json() as Promise<T>;
+}
+
+async function sendAuthenticatedJson<T>(
+    authenticatedFetch: AuthenticatedFetch,
+    path: string,
+    init?: RequestInit,
+): Promise<T> {
+    const response = await sendAuthenticatedRequest(authenticatedFetch, path, init);
     return response.json() as Promise<T>;
 }
 
@@ -42,6 +68,32 @@ function jsonRequest(method: "POST" | "PATCH", body: unknown): RequestInit {
 export const questRepository = {
     getAll(): Promise<Quest[]> {
         return sendJson<Quest[]>("");
+    },
+
+    getFavorites(authenticatedFetch: AuthenticatedFetch): Promise<Quest[]> {
+        return sendAuthenticatedJson<Quest[]>(authenticatedFetch, "/favorites");
+    },
+
+    addFavorite(
+        id: number,
+        authenticatedFetch: AuthenticatedFetch,
+    ): Promise<Quest> {
+        return sendAuthenticatedJson<Quest>(
+            authenticatedFetch,
+            `/${id}/favorite`,
+            { method: "PUT" },
+        );
+    },
+
+    async removeFavorite(
+        id: number,
+        authenticatedFetch: AuthenticatedFetch,
+    ): Promise<void> {
+        await sendAuthenticatedRequest(
+            authenticatedFetch,
+            `/${id}/favorite`,
+            { method: "DELETE" },
+        );
     },
 
     create(quest: NewQuest): Promise<Quest> {
