@@ -49,3 +49,9 @@ model QuestAssignment {
 
   @@map("quest_assignments")
 }
+
+model User {
+  id        String   @id
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

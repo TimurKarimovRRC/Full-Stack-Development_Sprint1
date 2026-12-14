@@ -1,4 +1,10 @@
 import { NavLink } from "react-router-dom";
+import {
+    Show,
+    SignInButton,
+    SignUpButton,
+    UserButton,
+} from "@clerk/react";
 import "./Nav.css";
 
 export function Nav() {
@@ -42,6 +48,24 @@ export function Nav() {
             >
                 Quest Assignments
             </NavLink>
+
+            <Show when="signed-out">
+                <SignInButton mode="modal">
+                    <button className="nav-link">
+                        Sign In
+                    </button>
+                </SignInButton>
+
+                <SignUpButton mode="modal">
+                    <button className="nav-link">
+                        Sign Up
+                    </button>
+                </SignUpButton>
+            </Show>
+
+            <Show when="signed-in">
+                <UserButton />
+            </Show>
         </nav>
     );
 }
