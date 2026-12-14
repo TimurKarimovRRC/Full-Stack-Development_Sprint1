@@ -1,0 +1,210 @@
+.login-page {
+    --guild-parchment: #f1deb9;
+    --guild-gold: #b28a49;
+    --guild-ink: #352114;
+    --guild-red: #65251c;
+
+    min-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 0;
+}
+
+.guild-heading {
+    width: 100%;
+    max-width: 620px;
+    padding: 24px 20px;
+    text-align: center;
+    color: var(--guild-ink);
+
+    background:
+        radial-gradient(
+            ellipse at center,
+            transparent 35%,
+            rgb(150 91 30 / 25%)
+        ),
+        linear-gradient(135deg, #e6c28b, #fae8bf, #e7c38c);
+
+    border: 4px double #9b713b;
+    outline: 1px solid #d2a45e;
+    border-radius: 4px;
+
+    box-shadow:
+        0 12px 30px rgb(0 0 0 / 55%),
+        inset 0 0 24px rgb(126 67 18 / 22%);
+}
+
+.guild-eyebrow {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.guild-heading h1 {
+    margin: 0;
+    font-size: clamp(30px, 5vw, 48px);
+    line-height: 1.2;
+}
+
+.guild-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 14px 0;
+    color: #76501f;
+    font-size: 28px;
+}
+
+.guild-divider span {
+    width: 100px;
+    height: 1px;
+    background: #9b713b;
+}
+
+.guild-motto {
+    margin: 0;
+    font-size: 18px;
+    font-style: italic;
+}
+
+.guild-auth {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    justify-content: center;
+}
+
+.guild-auth-root {
+    width: 100% !important;
+}
+
+.guild-auth-card {
+    width: 100% !important;
+    max-width: none !important;
+
+    border: 4px double #9b713b !important;
+    border-radius: 4px !important;
+
+    box-shadow:
+        0 10px 30px rgb(0 0 0 / 55%) !important;
+}
+
+.guild-auth-content {
+    background:
+        radial-gradient(
+            ellipse at center,
+            transparent 40%,
+            rgb(150 91 30 / 18%)
+        ),
+        linear-gradient(
+            135deg,
+            #e9c994,
+            #fae9c5,
+            #edcea0
+        ) !important;
+
+    color: #352114 !important;
+}
+
+.guild-auth-title {
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 26px !important;
+    font-weight: bold !important;
+}
+
+.guild-primary-button,
+.guild-guest-button {
+    background: linear-gradient(
+        180deg,
+        #7b3025,
+        #461711
+    ) !important;
+
+    color: #f1deb9 !important;
+    border: 3px double #c49d5c !important;
+    border-radius: 4px !important;
+
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 18px !important;
+    font-weight: bold !important;
+
+    box-shadow:
+        inset 0 0 8px rgb(0 0 0 / 35%),
+        0 4px 8px rgb(0 0 0 / 30%);
+
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.guild-primary-button:hover,
+.guild-guest-button:hover {
+    filter: brightness(1.2);
+}
+
+.guild-input {
+    background: #f8e8c5 !important;
+    border: 1px solid #9b713b !important;
+    color: #352114 !important;
+}
+
+.guild-social-button {
+    background: #f1deb9 !important;
+    border: 1px solid #9b713b !important;
+    color: #352114 !important;
+}
+
+.guild-social-button:hover {
+    background: #e6c996 !important;
+}
+
+.guild-footer-link {
+    color: #65251c !important;
+    font-weight: bold !important;
+}
+
+.guild-guest-button {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    padding: 14px 24px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 22px !important;
+}
+
+.guild-footer {
+    margin: 0;
+    color: #f1deb9;
+    font-size: 19px;
+    font-style: italic;
+    text-align: center;
+    text-shadow: 0 2px 5px #000;
+}
+
+@media (max-width: 600px) {
+    .login-page {
+        gap: 16px;
+    }
+
+    .guild-heading {
+        padding: 20px 12px;
+    }
+
+    .guild-eyebrow {
+        font-size: 12px;
+    }
+
+    .guild-motto {
+        font-size: 15px;
+    }
+
+    .guild-auth-title {
+        font-size: 22px !important;
+    }
+}

@@ -52,3 +52,37 @@
         text-align: center;
     }
 }
+.nav-account {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.guild-account-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    color: #76501f;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.guild-account-icon:hover {
+    background-color: rgb(123 48 37 / 12%);
+    border-color: #b28a49;
+}
+
+.guild-user-avatar {
+    width: 36px;
+    height: 36px;
+}
