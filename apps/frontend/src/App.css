@@ -101,6 +101,33 @@ h2 {
     gap: 12px;
 }
 
+.quest-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.quest-filters label {
+    display: grid;
+    gap: 4px;
+    color: #76501f;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.quest-filters input,
+.quest-filters select {
+    min-width: 150px;
+    padding: 6px 8px;
+    border: 1px solid #b28a49;
+    border-radius: 2px;
+    background: #fff6dc;
+    color: #352114;
+    font: inherit;
+}
+
 .quest-sign-in,
 .quest-favorite-button {
     padding: 6px 10px;
