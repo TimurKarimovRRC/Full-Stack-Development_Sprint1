@@ -4,6 +4,10 @@ section.adventurers {
     --paper: #f1deb9;
     --ink: #352114;
     --wine: #752e26;
+    --gold: #b28a49;
+    --trusted: #42623c;
+    --elite: #94701f;
+    --blacklisted: #862f2f;
 
     padding: 24px;
     background: #3b2416;
@@ -24,7 +28,7 @@ section.adventurers > h2 {
 .adventurers form,
 .adventurers .adventurer-card {
     padding: 20px;
-    border: 1px solid #b28a49;
+    border: 1px solid var(--gold);
     border-radius: 3px;
     color: var(--ink);
     background: linear-gradient(110deg, #e7cc9a, var(--paper) 70%);
@@ -44,7 +48,9 @@ section.adventurers > h2 {
 }
 
 .adventurers input,
-.adventurers button {
+.adventurers button,
+.adventurers textarea,
+.adventurers select {
     min-height: 44px;
     padding: 10px 14px;
     border: 1px solid var(--wine);
@@ -52,7 +58,9 @@ section.adventurers > h2 {
     font: inherit;
 }
 
-.adventurers input {
+.adventurers input,
+.adventurers textarea,
+.adventurers select {
     width: 100%;
     min-width: 0;
     color: var(--ink);
@@ -75,7 +83,9 @@ section.adventurers > h2 {
 }
 
 .adventurers input:focus-visible,
-.adventurers button:focus-visible {
+.adventurers button:focus-visible,
+.adventurers textarea:focus-visible,
+.adventurers select:focus-visible {
     outline: 3px solid var(--wine);
     outline-offset: 3px;
 }
@@ -109,17 +119,241 @@ section.adventurers > ul {
     font-style: italic;
 }
 
-.adventurers .adventurer-card button {
+.adventurers .adventurer-card > button:last-child {
     margin-top: auto;
+}
+
+.adventurers .adventurer-card form {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.adventurers .guild-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--gold);
+}
+
+.adventurers .guild-toolbar button {
+    background: transparent;
+    border-color: var(--gold);
+    color: var(--paper);
+}
+
+.adventurers .guild-toolbar .guild-tab-active {
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+}
+
+.adventurers .guild-member-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border: 1px solid var(--trusted);
+    border-radius: 3px;
+    background: rgb(66 98 60 / 12%);
+    color: var(--trusted);
+    font-size: 15px;
+}
+
+.adventurers .guild-recruit-button {
+    width: 100%;
+    background: var(--trusted);
+    border-color: var(--trusted);
+}
+
+.adventurers .guild-dismiss-button {
+    width: 100%;
+    background: var(--wine);
+    border-color: var(--wine);
+}
+
+.adventurers .guild-empty {
+    padding: 32px 20px;
+    border: 1px dashed var(--gold);
+    text-align: center;
+    background: rgb(0 0 0 / 12%);
+}
+
+.adventurers .guild-empty h3 {
+    margin: 0 0 12px;
+    font-family: "Fredericka the Great", serif;
+    font-size: 28px;
+    font-weight: 400;
+}
+
+.adventurers .guild-empty p {
+    margin: 0 0 20px;
+}
+
+.adventurers .guild-member-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 18px;
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+    background: rgb(178 138 73 / 10%);
+}
+
+.adventurers .guild-editor-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--gold);
+}
+
+.adventurers .guild-editor-heading h4 {
+    margin: 0;
+    font-family: "Fredericka the Great", serif;
+    font-size: 24px;
+    font-weight: 400;
+}
+
+.adventurers .guild-reputation-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.adventurers .reputation-trusted {
+    color: var(--trusted);
+    background: rgb(66 98 60 / 10%);
+}
+
+.adventurers .reputation-elite {
+    color: #745412;
+    background: rgb(148 112 31 / 15%);
+}
+
+.adventurers .reputation-blacklisted {
+    color: var(--blacklisted);
+    background: rgb(134 47 47 / 10%);
+}
+
+.adventurers .guild-editor-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.adventurers .guild-editor-field label {
+    margin: 0;
+}
+
+.adventurers .guild-editor-field textarea {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.adventurers .guild-editor-field textarea::placeholder {
+    color: #80684e;
+    font-style: italic;
+}
+
+.adventurers .guild-editor-field select {
+    cursor: pointer;
+}
+
+.adventurers .guild-editor-field textarea:disabled,
+.adventurers .guild-editor-field select:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.adventurers .guild-notes-counter {
+    align-self: flex-end;
+    color: #70573d;
+    font-size: 13px;
+}
+
+.adventurers .guild-editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.adventurers .guild-editor-actions button {
+    flex: 1;
+    margin: 0;
+}
+
+.adventurers .guild-reset-button {
+    background: transparent;
+    color: var(--wine);
+}
+
+.adventurers .guild-editor-error {
+    padding: 10px;
+    border: 1px solid var(--blacklisted);
+    background: rgb(134 47 47 / 8%);
+    color: var(--blacklisted);
 }
 
 @media (max-width: 700px) {
     .adventurers form,
+    .adventurers .adventurer-card form,
     section.adventurers > ul {
         grid-template-columns: 1fr;
     }
 
-    .adventurers form button {
+    .adventurers form button,
+    .adventurers .guild-toolbar button {
         width: 100%;
+    }
+
+    .adventurers .guild-editor-heading {
+        align-items: flex-start;
+    }
+
+    .adventurers .guild-editor-actions {
+        flex-direction: column;
+    }
+
+    .adventurers .guild-editor-actions button {
+        width: 100%;
+    }
+}
+#root:has(.adventurers.guild-view) {
+    max-width: 1300px;
+}
+
+.adventurers.guild-view > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.adventurers.guild-view .adventurer-card {
+    padding: 24px;
+}
+
+@media (max-width: 950px) {
+    .adventurers.guild-view > ul {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .adventurers.guild-view {
+        padding: 12px;
+    }
+
+    .adventurers.guild-view .adventurer-card {
+        padding: 16px;
     }
 }
