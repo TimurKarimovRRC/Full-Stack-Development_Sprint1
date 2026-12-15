@@ -30,6 +30,7 @@ model Quest {
   description String
   reward      String
   assignments QuestAssignment[]
+  favorites   QuestFavorite[]
 }
 
 enum AssignmentStatus {
@@ -56,6 +57,7 @@ model User {
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   favoriteAdventurers FavoriteAdventurer[]
+  favorites           QuestFavorite[]
 }
 
 enum GuildReputation {
@@ -76,4 +78,17 @@ model FavoriteAdventurer {
 
   @@id([userId, adventurerId])
   @@index([adventurerId])
+}
+
+model QuestFavorite {
+  userId    String
+  questId   Int
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quest Quest @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questId])
+  @@index([questId])
+  @@map("quest_favorites")
 }

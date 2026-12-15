@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
+import { useAuthenticatedFetch } from "./useAuthenticatedFetch";
 import { questService } from "../services/questService";
 import type { NewQuest, Quest } from "../types/quest";
+
+type FavoriteState = {
+    userId: string;
+    ids: Set<number>;
+    error: string | null;
+};
+
+const EMPTY_FAVORITE_IDS = new Set<number>();
 
 function getErrorMessage(error: unknown): string {
     return error instanceof Error ? error.message : "An unexpected quest error occurred.";
@@ -19,9 +29,24 @@ function getErrorMessage(error: unknown): string {
  * - `deleteQuest`: deletes a quest through the service, then removes it from the list.
  */
 export function useQuests() {
+    const { isLoaded: isAuthLoaded, isSignedIn, userId } = useAuth();
+    const authenticatedFetch = useAuthenticatedFetch();
     const [quests, setQuests] = useState<Quest[]>([]);
+    const [favoriteState, setFavoriteState] = useState<FavoriteState | null>(null);
+    const [pendingFavoriteIds, setPendingFavoriteIds] = useState<Set<number>>(
+        () => new Set(),
+    );
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const activeFavoriteState =
+        isSignedIn && userId && favoriteState?.userId === userId
+            ? favoriteState
+            : null;
+    const favoriteIds = activeFavoriteState?.ids ?? EMPTY_FAVORITE_IDS;
+    const favoriteError = activeFavoriteState?.error ?? null;
+    const isFavoritesLoading = Boolean(
+        isAuthLoaded && isSignedIn && !activeFavoriteState,
+    );
 
     const refresh = useCallback(async () => {
         try {
@@ -59,6 +84,99 @@ export function useQuests() {
             isCurrent = false;
         };
     }, []);
+
+    useEffect(() => {
+        let isCurrent = true;
+
+        if (!isAuthLoaded || !isSignedIn || !userId) {
+            return;
+        }
+
+        questService.getFavorites(authenticatedFetch)
+            .then((favorites) => {
+                if (isCurrent) {
+                    setFavoriteState({
+                        userId,
+                        ids: new Set(favorites.map((quest) => quest.id)),
+                        error: null,
+                    });
+                }
+            })
+            .catch((favoriteLoadError: unknown) => {
+                if (isCurrent) {
+                    setFavoriteState({
+                        userId,
+                        ids: new Set(),
+                        error: getErrorMessage(favoriteLoadError),
+                    });
+                }
+            });
+
+        return () => {
+            isCurrent = false;
+        };
+    }, [authenticatedFetch, isAuthLoaded, isSignedIn, userId]);
+
+    const toggleFavorite = useCallback(async (id: number) => {
+        if (
+            !isAuthLoaded ||
+            !isSignedIn ||
+            !userId ||
+            isFavoritesLoading ||
+            pendingFavoriteIds.has(id)
+        ) {
+            return;
+        }
+
+        const shouldAdd = !favoriteIds.has(id);
+        setPendingFavoriteIds((currentIds) => new Set(currentIds).add(id));
+
+        try {
+            if (shouldAdd) {
+                await questService.addFavorite(id, authenticatedFetch);
+            } else {
+                await questService.removeFavorite(id, authenticatedFetch);
+            }
+
+            setFavoriteState((currentState) => {
+                if (!currentState || currentState.userId !== userId) {
+                    return currentState;
+                }
+
+                const updatedIds = new Set(currentState.ids);
+                if (shouldAdd) {
+                    updatedIds.add(id);
+                } else {
+                    updatedIds.delete(id);
+                }
+                return { ...currentState, ids: updatedIds, error: null };
+            });
+        } catch (favoriteMutationError: unknown) {
+            setFavoriteState((currentState) => {
+                if (!currentState || currentState.userId !== userId) {
+                    return currentState;
+                }
+                return {
+                    ...currentState,
+                    error: getErrorMessage(favoriteMutationError),
+                };
+            });
+        } finally {
+            setPendingFavoriteIds((currentIds) => {
+                const updatedIds = new Set(currentIds);
+                updatedIds.delete(id);
+                return updatedIds;
+            });
+        }
+    }, [
+        authenticatedFetch,
+        favoriteIds,
+        isAuthLoaded,
+        isSignedIn,
+        isFavoritesLoading,
+        pendingFavoriteIds,
+        userId,
+    ]);
 
     const createQuest = useCallback(async (quest: NewQuest) => {
         setError(null);
@@ -103,9 +221,16 @@ export function useQuests() {
 
     return {
         quests,
+        favoriteIds,
+        pendingFavoriteIds,
         isLoading,
+        isAuthLoaded,
+        isSignedIn,
+        isFavoritesLoading,
         error,
+        favoriteError,
         refresh,
+        toggleFavorite,
         createQuest,
         updateQuestReward,
         deleteQuest,
