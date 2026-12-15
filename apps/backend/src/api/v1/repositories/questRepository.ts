@@ -39,6 +39,44 @@ export const questRepository = {
         return quests.map(toApiQuest);
     },
 
+    async getFavorites(userId: string): Promise<Quest[]> {
+        const quests = await prisma.quest.findMany({
+            where: {
+                favorites: {
+                    some: { userId },
+                },
+            },
+            orderBy: { id: "asc" },
+        });
+        return quests.map(toApiQuest);
+    },
+
+    async addFavorite(userId: string, questId: number): Promise<Quest | undefined> {
+        const quest = await prisma.quest.findUnique({
+            where: { id: questId },
+        });
+
+        if (!quest) {
+            return undefined;
+        }
+
+        await prisma.questFavorite.upsert({
+            where: {
+                userId_questId: { userId, questId },
+            },
+            create: { userId, questId },
+            update: {},
+        });
+
+        return toApiQuest(quest);
+    },
+
+    async removeFavorite(userId: string, questId: number): Promise<void> {
+        await prisma.questFavorite.deleteMany({
+            where: { userId, questId },
+        });
+    },
+
     async create(quest: NewQuest): Promise<Quest> {
         const createdQuest = await prisma.quest.create({
             data: {
