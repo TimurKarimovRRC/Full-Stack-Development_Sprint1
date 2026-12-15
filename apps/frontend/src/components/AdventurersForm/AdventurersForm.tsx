@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useFormInput } from "../../hooks/useFormInput";
 import * as adventurerService from "../../services/adventurerService";
 import type { AdventurerInput } from "../../types/adventurer";
@@ -7,11 +7,19 @@ interface AdventurersFormProps {
     onAdd: (input: AdventurerInput) => Promise<boolean>;
 }
 
+interface GuildAction {
+    recruited: boolean;
+    disabled: boolean;
+    onToggle: () => void;
+}
+
 interface AdventurerCardProps {
     name: string;
     characterClass: string;
     onSaveClass: (newClass: string) => Promise<boolean>;
     onRemove: () => void;
+    guildAction?: GuildAction;
+    children?: ReactNode;
 }
 
 export function AdventurersForm({ onAdd }: AdventurersFormProps) {
@@ -59,7 +67,9 @@ export function AdventurersForm({ onAdd }: AdventurersFormProps) {
                         id="adventurer-name"
                         type="text"
                         value={name.value}
-                        onChange={(event) => name.setValue(event.target.value)}
+                        onChange={(event) =>
+                            name.setValue(event.target.value)
+                        }
                         aria-invalid={name.messages.length > 0}
                         aria-describedby="adventurer-name-errors"
                         disabled={adding}
@@ -74,7 +84,9 @@ export function AdventurersForm({ onAdd }: AdventurersFormProps) {
                 </div>
 
                 <div>
-                    <label htmlFor="adventurer-class">Character class</label>
+                    <label htmlFor="adventurer-class">
+                        Character class
+                    </label>
                     <input
                         id="adventurer-class"
                         type="text"
@@ -101,7 +113,8 @@ export function AdventurersForm({ onAdd }: AdventurersFormProps) {
             </form>
 
             <p>
-                Preview: {name.value || "Name"} ({characterClass.value || "Class"})
+                Preview: {name.value || "Name"} (
+                {characterClass.value || "Class"})
             </p>
         </>
     );
@@ -112,6 +125,8 @@ export function AdventurerCard({
     characterClass,
     onSaveClass,
     onRemove,
+    guildAction,
+    children,
 }: AdventurerCardProps) {
     const [draftClass, setDraftClass] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
@@ -137,6 +152,12 @@ export function AdventurerCard({
             <h3>{name}</h3>
             <p>Class: {characterClass}</p>
 
+            {guildAction?.recruited && (
+                <span className="guild-member-badge">
+                    Guild Member
+                </span>
+            )}
+
             {draftClass === null ? (
                 <>
                     <button
@@ -160,13 +181,18 @@ export function AdventurerCard({
                         Character class
                         <input
                             value={draftClass}
-                            onChange={(event) => setDraftClass(event.target.value)}
+                            onChange={(event) =>
+                                setDraftClass(event.target.value)
+                            }
                             disabled={saving}
                             required
                         />
                     </label>
 
-                    <button type="submit" disabled={saving || !draftClass.trim()}>
+                    <button
+                        type="submit"
+                        disabled={saving || !draftClass.trim()}
+                    >
                         {saving ? "Saving..." : "Save"}
                     </button>
 
@@ -178,6 +204,30 @@ export function AdventurerCard({
                         Cancel
                     </button>
                 </form>
+            )}
+
+            {children}
+
+            {guildAction && (
+                <button
+                    type="button"
+                    className={
+                        guildAction.recruited
+                            ? "guild-dismiss-button"
+                            : "guild-recruit-button"
+                    }
+                    onClick={guildAction.onToggle}
+                    disabled={guildAction.disabled}
+                    aria-label={
+                        guildAction.recruited
+                            ? `Dismiss ${name} from guild`
+                            : `Recruit ${name} to guild`
+                    }
+                >
+                    {guildAction.recruited
+                        ? "Dismiss from Guild"
+                        : "Recruit to Guild"}
+                </button>
             )}
         </li>
     );

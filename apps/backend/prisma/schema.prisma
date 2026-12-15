@@ -8,10 +8,11 @@ datasource db {
 }
 
 model Adventurer {
-  id             Int               @id @default(autoincrement())
-  name           String
-  characterClass String
-  assignments    QuestAssignment[]
+  id                  Int                  @id @default(autoincrement())
+  name                String
+  characterClass      String
+  assignments         QuestAssignment[]
+  favoriteAdventurers FavoriteAdventurer[]
 }
 
 enum QuestDifficulty {
@@ -52,10 +53,31 @@ model QuestAssignment {
 }
 
 model User {
-  id        String          @id
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
-  favorites QuestFavorite[]
+  id                  String               @id
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  favoriteAdventurers FavoriteAdventurer[]
+  favorites           QuestFavorite[]
+}
+
+enum GuildReputation {
+  TRUSTED
+  ELITE
+  BLACKLISTED
+}
+
+model FavoriteAdventurer {
+  userId       String
+  adventurerId Int
+  notes        String?
+  reputation   GuildReputation @default(TRUSTED)
+  recruitedAt  DateTime        @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  adventurer Adventurer @relation(fields: [adventurerId], references: [id], onDelete: Cascade)
+
+  @@id([userId, adventurerId])
+  @@index([adventurerId])
 }
 
 model QuestFavorite {
