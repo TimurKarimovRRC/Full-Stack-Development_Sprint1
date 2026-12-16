@@ -64,6 +64,10 @@ export function Nav() {
             </Show>
 
             <Show when="signed-in">
+                <NavLink
+                    to="/assignments/my"
+                    className={({ isActive }) => isActive ? "nav-link active": "nav-link"}
+                    > My Assignments </NavLink>
                 <UserButton />
             </Show>
         </nav>

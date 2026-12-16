@@ -11,21 +11,28 @@ import "./QuestAssignmentPage.css";
  */
 
 
-export function QuestAssignmentPage (){
+export function QuestAssignmentPage ({myOnly = false}: {myOnly?: boolean}){
 
-    const { assignments, quests, adventurers, isLoading, addAssignment, removeAssignment, 
-        completeAssignment} = useAssignments();
+    const { assignments, myAssignments, quests, adventurers, isLoading, isSignedIn,
+        addAssignment, removeAssignment, completeAssignment} = useAssignments();
 
     if (isLoading) 
-        return <p>Loading Assignments...</p>
+        return <p>Loading Assignments...</p>;
+
+    if (myOnly && !isSignedIn) {
+        return <p>Please Sign In to view your assignments.</p>
+    }
+
+    const visibleAssignment = myOnly ? myAssignments : assignments;
 
     return (
 
         <section className="quest-assignment-page">
-            <h2>Quest Assignments</h2>
+            <h2>{myOnly ? "My Quest Assignments": "Quest Assignments"}</h2>
             <p className="quest-assignment-page__intro">
-                Choose an adventurer and a quest below to assign a task. Assignments
-                appear in the list below and remain visible across pages.
+                {myOnly
+                    ? "Assignments you have created and completed."
+                    : "Choose an adventurer and a quest below to assign a task."}
             </p>
 
             <QuestAssignmentForm
@@ -37,7 +44,7 @@ export function QuestAssignmentPage (){
             <AssignmentList
                 adventurers={adventurers}
                 quests={quests}
-                assignments={assignments}
+                assignments={visibleAssignment}
                 removeAssignment={removeAssignment}
                 completeAssignment={completeAssignment}
             />
