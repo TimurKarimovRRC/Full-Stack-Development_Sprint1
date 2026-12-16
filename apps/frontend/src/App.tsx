@@ -64,6 +64,11 @@ export function App() {
                         path="/assignments"
                         element={<QuestAssignmentPage />}
                     />
+
+                    <Route
+                        path="/assignments/my"
+                        element={<QuestAssignmentPage myOnly/>}
+                    />
                 </Route>
 
                 <Route
