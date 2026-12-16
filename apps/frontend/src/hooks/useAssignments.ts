@@ -2,85 +2,169 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@clerk/react";
 import type { Adventurer } from "../types/adventurer";
 import type { Quest } from "../types/quest";
-import type { Assignment} from "../types/assignments";
+import type { Assignment } from "../types/assignments";
 import { assignmentService } from "../services/assignmentService";
 import { questRepository } from "../repositories/questRepository";
 import { adventurerRepo } from "../repositories/adventurerRepo";
 import { useAuthenticatedFetch } from "./useAuthenticatedFetch";
 
+interface AssignmentData {
+    ownerId: string | null;
+    assignments: Assignment[];
+    myAssignments: Assignment[];
+    quests: Quest[];
+    adventurers: Adventurer[];
+}
 
 export function useAssignments() {
-    const { isSignedIn } = useAuth();
+    const { isLoaded, isSignedIn, userId } = useAuth();
     const authFetch = useAuthenticatedFetch();
 
-    const [assignments, setAssignments] = useState<Assignment[]>([]);
-    const [myAssignments, setMyAssignments] = useState<Assignment[]>([]);
-    const [quests, setQuests] = useState<Quest[]>([]);
-    const [adventurers, setAdventurers] = useState<Adventurer[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const ownerId = isSignedIn ? userId ?? null : null;
+
+    const [data, setData] = useState<AssignmentData | null>(null);
 
     useEffect(() => {
-        async function loadData() {
-            try { 
-                const loadedAssignments = await assignmentService.getAssignments();
-                const loadedQuests = await questRepository.getAll();
-                const loadedAdventurers = await adventurerRepo.fetchAll();
-                
-                setAssignments(loadedAssignments);
-                setQuests(loadedQuests);
-                setAdventurers(loadedAdventurers);
+        if (!isLoaded) {
+            return;
+        }
 
-                if (isSignedIn) {
-                    const loadedMine = await assignmentService.getMyAssignments(authFetch);
-                    setMyAssignments(loadedMine);
-                } else {
-                    setMyAssignments([]);
+        let active = true;
+
+        async function loadData() {
+            try {
+                const [assignments, quests, adventurers] = await Promise.all([
+                    assignmentService.getAssignments(),
+                    questRepository.getAll(),
+                    adventurerRepo.fetchAll()
+                ]);
+
+                if (!active) {
+                    return;
+                }
+
+                let myAssignments: Assignment[] = [];
+
+                if (ownerId) {
+                    try {
+                        myAssignments =
+                            await assignmentService.getMyAssignments(authFetch);
+                    } catch (error) {
+                        console.error("Failed to load personal assignments", error);
+                    }
+                }
+
+                if (active) {
+                    setData({
+                        ownerId,
+                        assignments,
+                        myAssignments,
+                        quests,
+                        adventurers
+                    });
                 }
             } catch (error) {
                 console.error("Failed to load data", error);
-            } finally {
-                setIsLoading(false);
 
+                if (active) {
+                    setData({
+                        ownerId,
+                        assignments: [],
+                        myAssignments: [],
+                        quests: [],
+                        adventurers: []
+                    });
+                }
             }
-        }     
-        loadData();
-    }, [isSignedIn, authFetch]);
-
-    const addAssignment = async(assignmentData: Omit<Assignment, "id" | "status" | "completedAt" | "userId">) => {
-        const newAssignment = await assignmentService.createAssignment(assignmentData, authFetch);
-        setAssignments((current) => [...current, newAssignment]);
-        if (isSignedIn) {
-            setMyAssignments((current) => [...current, newAssignment]);
         }
+
+        loadData();
+
+        return () => {
+            active = false;
+        };
+    }, [isLoaded, ownerId, authFetch]);
+
+    const visibleData =
+        isLoaded && data?.ownerId === ownerId ? data : null;
+
+    const addAssignment = async (
+        assignmentData: Omit<
+            Assignment,
+            "id" | "status" | "completedAt" | "userId"
+        >
+    ) => {
+        if (!ownerId) {
+            throw new Error("Sign in required.");
+        }
+
+        const newAssignment = await assignmentService.createAssignment(
+            assignmentData,
+            authFetch
+        );
+
+        setData(current => {
+            if (!current || current.ownerId !== ownerId) {
+                return current;
+            }
+
+            return {
+                ...current,
+                myAssignments: [...current.myAssignments, newAssignment]
+            };
+        });
     };
 
-    const removeAssignment = async(id: number) => {
+    const removeAssignment = async (id: number) => {
+        if (!ownerId) {
+            throw new Error("Sign in required.");
+        }
+
         await assignmentService.removeAssignment(id, authFetch);
-        setAssignments((current) => current.filter((a) => a.id !== id));
-        setMyAssignments((current) => current.filter((a) => a.id !== id));
-    }
+
+        setData(current => {
+            if (!current || current.ownerId !== ownerId) {
+                return current;
+            }
+
+            return {
+                ...current,
+                myAssignments: current.myAssignments.filter(a => a.id !== id)
+            };
+        });
+    };
 
     const completeAssignment = async (id: number) => {
-        const updatedAssignment = await assignmentService.completeAssignment(id, authFetch);
+        if (!ownerId) {
+            throw new Error("Sign in required.");
+        }
 
-        setAssignments((current) =>
-            current.map((a) => a.id === id ? updatedAssignment: a)
-        );
+        const updatedAssignment =
+            await assignmentService.completeAssignment(id, authFetch);
 
-        setMyAssignments((current) =>
-            current.map((a) => (a.id === id ? updatedAssignment : a))
-        );
-    }
+        setData(current => {
+            if (!current || current.ownerId !== ownerId) {
+                return current;
+            }
+
+            return {
+                ...current,
+                myAssignments: current.myAssignments.map(a =>
+                    a.id === id ? updatedAssignment : a
+                )
+            };
+        });
+    };
 
     return {
-        assignments,
-        myAssignments,
-        quests,
-        adventurers,
-        isLoading,
+        assignments: visibleData?.assignments ?? [],
+        myAssignments: visibleData?.myAssignments ?? [],
+        quests: visibleData?.quests ?? [],
+        adventurers: visibleData?.adventurers ?? [],
+        isLoading: visibleData === null,
         isSignedIn,
         addAssignment,
         removeAssignment,
         completeAssignment
-    }
+    };
 }
