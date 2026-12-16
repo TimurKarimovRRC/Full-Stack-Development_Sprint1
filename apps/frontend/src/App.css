@@ -95,6 +95,64 @@ h2 {
     white-space: nowrap;
 }
 
+.quest-board__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.quest-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.quest-filters label {
+    display: grid;
+    gap: 4px;
+    color: #76501f;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.quest-filters input,
+.quest-filters select {
+    min-width: 150px;
+    padding: 6px 8px;
+    border: 1px solid #b28a49;
+    border-radius: 2px;
+    background: #fff6dc;
+    color: #352114;
+    font: inherit;
+}
+
+.quest-sign-in,
+.quest-favorite-button {
+    padding: 6px 10px;
+    border: 1px solid #76501f;
+    border-radius: 2px;
+    background: #76501f;
+    color: #fff6dc;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.quest-sign-in:hover,
+.quest-sign-in:focus-visible,
+.quest-favorite-button:hover,
+.quest-favorite-button:focus-visible {
+    background: #352114;
+}
+
+.quest-favorite-button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
 .quest-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -156,6 +214,10 @@ h2 {
     margin: 12px 0 4px;
     font-size: 22px;
     line-height: 1.2;
+}
+
+.quest-card .quest-favorite-button {
+    margin-bottom: 12px;
 }
 
 .quest-card p {
@@ -285,6 +347,10 @@ h2 {
         align-items: start;
         flex-direction: column;
         gap: 8px;
+    }
+
+    .quest-board__actions {
+        flex-wrap: wrap;
     }
 
     .quest-list {

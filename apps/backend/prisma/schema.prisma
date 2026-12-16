@@ -8,10 +8,11 @@ datasource db {
 }
 
 model Adventurer {
-  id             Int               @id @default(autoincrement())
-  name           String
-  characterClass String
-  assignments    QuestAssignment[]
+  id                  Int                  @id @default(autoincrement())
+  name                String
+  characterClass      String
+  assignments         QuestAssignment[]
+  favoriteAdventurers FavoriteAdventurer[]
 }
 
 enum QuestDifficulty {
@@ -29,6 +30,7 @@ model Quest {
   description String
   reward      String
   assignments QuestAssignment[]
+  favorites   QuestFavorite[]
 }
 
 enum AssignmentStatus {
@@ -40,7 +42,7 @@ model QuestAssignment {
   id           Int              @id @default(autoincrement())
   questId      Int
   adventurerId Int
-  userId       String 
+  userId       String
   status       AssignmentStatus @default(IN_PROGRESS)
   dueDate      DateTime
   completedAt  DateTime?
@@ -48,12 +50,48 @@ model QuestAssignment {
   quest      Quest      @relation(fields: [questId], references: [id])
   adventurer Adventurer @relation(fields: [adventurerId], references: [id])
   user       User       @relation(fields: [userId], references: [id])
+
   @@map("quest_assignments")
 }
 
 model User {
-  id        String   @id
+  id                  String               @id
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  favoriteAdventurers FavoriteAdventurer[]
+  favorites           QuestFavorite[]
+  assignments         QuestAssignment[]
+}
+
+enum GuildReputation {
+  TRUSTED
+  ELITE
+  BLACKLISTED
+}
+
+model FavoriteAdventurer {
+  userId       String
+  adventurerId Int
+  notes        String?
+  reputation   GuildReputation @default(TRUSTED)
+  recruitedAt  DateTime        @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  adventurer Adventurer @relation(fields: [adventurerId], references: [id], onDelete: Cascade)
+
+  @@id([userId, adventurerId])
+  @@index([adventurerId])
+}
+
+model QuestFavorite {
+  userId    String
+  questId   Int
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  assignments QuestAssignment[]
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quest Quest @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questId])
+  @@index([questId])
+  @@map("quest_favorites")
 }

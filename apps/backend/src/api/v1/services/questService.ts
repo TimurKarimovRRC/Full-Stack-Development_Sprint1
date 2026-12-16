@@ -6,6 +6,18 @@ export const questService = {
         return questRepository.getAll();
     },
 
+    getFavorites(userId: string): Promise<Quest[]> {
+        return questRepository.getFavorites(userId);
+    },
+
+    addFavorite(userId: string, questId: number): Promise<Quest | undefined> {
+        return questRepository.addFavorite(userId, questId);
+    },
+
+    removeFavorite(userId: string, questId: number): Promise<void> {
+        return questRepository.removeFavorite(userId, questId);
+    },
+
     create(quest: NewQuest): Promise<Quest> {
         return questRepository.create(quest);
     },

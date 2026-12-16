@@ -9,6 +9,7 @@ import { requireAppUser } from "./api/v1/middleware/requireAppUser.js";
 import assignmentRoute from "./api/v1/routes/assignmentRoute.js";
 import { questRoutes } from "./api/v1/routes/questRoutes.js";
 import adventurerRoutes from "./routes/adventurerRoutes.js";
+import guildLedgerRoutes from "./routes/guildLedgerRoutes.js";
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use(clerkMiddleware());
 app.use("/api/adventurers", adventurerRoutes);
 app.use("/api/quests", questRoutes);
 app.use("/api/v1/assignments", assignmentRoute);
+app.use("/api/guild", guildLedgerRoutes);
 
 app.get("/health", (_request, response) => {
     response.status(200).json({ status: "ok" });
