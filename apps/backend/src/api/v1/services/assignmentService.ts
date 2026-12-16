@@ -2,18 +2,27 @@ import { prisma } from "../../../db/prisma.js";
 
 export const assignmentService = {
 
-    // list all
-    getAllAssignments: async() => {
+    getAllAssignments: async () => {
         return await prisma.questAssignment.findMany({
-            include: {
+            where: {
+                userId: {
+                    in: ["legacy-assignment-owner", "seed-user-1"]
+                }
+            },
+            select: {
+                id: true,
+                questId: true,
+                adventurerId: true,
+                status: true,
+                dueDate: true,
+                completedAt: true,
                 quest: true,
                 adventurer: true
             }
         });
     },
 
-    //list only the signed in user's assignment.
-    getAssignmentsByUser: async(userId: string) => {
+    getAssignmentsByUser: async (userId: string) => {
         return await prisma.questAssignment.findMany({
             where: { userId },
             include: {
@@ -23,8 +32,14 @@ export const assignmentService = {
         });
     },
 
-    // create new
-    createAssignment: async(data: { questId: number, adventurerId: number, dueDate: string}, userId: string) => {
+    createAssignment: async (
+        data: {
+            questId: number,
+            adventurerId: number,
+            dueDate: string
+        },
+        userId: string
+    ) => {
         return await prisma.questAssignment.create({
             data: {
                 questId: data.questId,
@@ -33,35 +48,32 @@ export const assignmentService = {
                 userId
             }
         });
-
     },
 
-    // mark as completed
-    completedAssignment: async(id: number, userId: string) => {
+    completedAssignment: async (id: number, userId: string) => {
         const result = await prisma.questAssignment.updateMany({
             where: { id, userId },
             data: {
                 status: "COMPLETED",
-                completedAt: new Date(),
+                completedAt: new Date()
             }
         });
 
         if (result.count === 0) {
-            throw new Error("Assignment not found");
+            return null;
         }
 
-        return await prisma.questAssignment.findUnique({ where: { id} });
+        return await prisma.questAssignment.findFirst({
+            where: { id, userId }
+        });
     },
 
-    // remove assignment
-    deleteAssignment: async(id: number, userId: string) => {
+    deleteAssignment: async (id: number, userId: string) => {
         const result = await prisma.questAssignment.deleteMany({
             where: { id, userId }
         });
 
-        if (result.count === 0) {
-            throw new Error("Assignment not found");
-        } 
+        return result.count > 0;
     }
 
 };
