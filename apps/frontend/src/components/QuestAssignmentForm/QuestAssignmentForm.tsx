@@ -15,7 +15,7 @@ import "./QuestAssignmentForm.css";
 interface QuestAssignmentFormProps {
     adventurers: Adventurer[];
     quests: Quest[];
-    addAssignment: (data: Omit<Assignment, "id">) => Promise<void>;
+    addAssignment: (data: Omit<Assignment, "id" | "userId" | "completedAt">) => Promise<void>;
 }
 
 export function QuestAssignmentForm({
