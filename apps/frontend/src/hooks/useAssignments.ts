@@ -46,7 +46,7 @@ export function useAssignments() {
         loadData();
     }, [isSignedIn, authFetch]);
 
-    const addAssignment = async(assignmentData: Omit<Assignment, "id" | "status" | "completedAt">) => {
+    const addAssignment = async(assignmentData: Omit<Assignment, "id" | "status" | "completedAt" | "userId">) => {
         const newAssignment = await assignmentService.createAssignment(assignmentData, authFetch);
         setAssignments((current) => [...current, newAssignment]);
         if (isSignedIn) {

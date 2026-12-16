@@ -11,7 +11,7 @@ export const assignmentService = {
         return await assignmentRepository.getMy(authFetch);
     },
 
-    createAssignment: async (assignmentData: Omit<Assignment, "id" | "status" | "completedAt">,
+    createAssignment: async (assignmentData: Omit<Assignment, "id" | "status" | "completedAt" | "userId">,
         authFetch?: AuthFetch
     ): Promise<Assignment> => {
 

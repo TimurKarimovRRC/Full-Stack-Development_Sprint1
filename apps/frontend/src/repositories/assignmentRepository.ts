@@ -24,7 +24,7 @@ export const assignmentRepository = {
         return response.json();
     },
 
-    create: async (data: Omit<Assignment, "id" | "status" | "completedAt">,
+    create: async (data: Omit<Assignment, "id" | "status" | "completedAt" | "userId">,
         authFetch: AuthFetch = defaultFetch
     ): Promise<Assignment> => {
         const response = await authFetch("/api/v1/assignments", {
