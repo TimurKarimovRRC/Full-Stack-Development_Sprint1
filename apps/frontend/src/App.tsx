@@ -1,6 +1,7 @@
 import {
     BrowserRouter,
     Navigate,
+    Outlet,
     Route,
     Routes,
 } from "react-router-dom";
@@ -10,6 +11,7 @@ import { Layout } from "./components/Layout/Layout";
 import { QuestBoards } from "./components/Quests/Quests";
 import { QuestSubmission } from "./components/QuestSubmission/QuestSubmission";
 import { QuestAssignmentPage } from "./pages/QuestAssignmentPage/QuestAssignmentPage";
+import { LoginPage } from "./pages/LoginPage/LoginPage";
 
 import "./App.css";
 
@@ -22,13 +24,27 @@ export function App() {
 
     return (
         <BrowserRouter>
-            <Layout title="Fantasy Quest Board" members={members}>
-                <Routes>
-                    <Route
-                        path="/"
-                        element={<Navigate to="/quests" replace />}
-                    />
+            <Routes>
+                <Route
+                    path="/"
+                    element={<LoginPage />}
+                />
 
+                <Route
+                    path="/sign-up"
+                    element={<LoginPage mode="sign-up" />}
+                />
+
+                <Route
+                    element={
+                        <Layout
+                            title="Fantasy Quest Board"
+                            members={members}
+                        >
+                            <Outlet />
+                        </Layout>
+                    }
+                >
                     <Route
                         path="/quests"
                         element={<QuestBoards />}
@@ -48,8 +64,18 @@ export function App() {
                         path="/assignments"
                         element={<QuestAssignmentPage />}
                     />
-                </Routes>
-            </Layout>
+
+                    <Route
+                        path="/assignments/my"
+                        element={<QuestAssignmentPage myOnly/>}
+                    />
+                </Route>
+
+                <Route
+                    path="*"
+                    element={<Navigate to="/" replace />}
+                />
+            </Routes>
         </BrowserRouter>
     );
 }

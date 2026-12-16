@@ -1,5 +1,5 @@
 import type { Assignment } from "../types/assignments";
-import { assignmentRepository } from "../repositories/assignmentRepository";
+import { assignmentRepository, type AuthFetch } from "../repositories/assignmentRepository";
 
 export const assignmentService = {
 
@@ -7,21 +7,27 @@ export const assignmentService = {
         return await assignmentRepository.getAll();
     },
 
-    createAssignment: async (assignmentData: Omit<Assignment, "id" | "status" | "completedAt">): Promise<Assignment> => {
+    getMyAssignments: async (authFetch: AuthFetch): Promise<Assignment[]> => {
+        return await assignmentRepository.getMy(authFetch);
+    },
+
+    createAssignment: async (assignmentData: Omit<Assignment, "id" | "status" | "completedAt" | "userId">,
+        authFetch?: AuthFetch
+    ): Promise<Assignment> => {
 
         if (!assignmentData.adventurerId || !assignmentData.questId || !assignmentData.dueDate) {
             throw new Error( "Please select an adventure, a quest, and a due date.");
         }
 
-        return await assignmentRepository.create(assignmentData);
+        return await assignmentRepository.create(assignmentData, authFetch);
     },
 
-    removeAssignment: async(id: number): Promise<void> => {
-        await assignmentRepository.remove(id);
+    removeAssignment: async(id: number, authFetch?: AuthFetch): Promise<void> => {
+        await assignmentRepository.remove(id, authFetch);
     },
 
-    completeAssignment: async (id: number): Promise<Assignment> => {
-        return await assignmentRepository.complete(id)
+    completeAssignment: async (id: number, authFetch?: AuthFetch): Promise<Assignment> => {
+        return await assignmentRepository.complete(id, authFetch)
     }
 
 };

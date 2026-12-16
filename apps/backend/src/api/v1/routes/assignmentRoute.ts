@@ -1,24 +1,10 @@
 import { Router, type RequestHandler } from "express";
 import { assignmentController } from "../controllers/assignmentController.js";
 import { assignmentSchema, assignmentIdSchema  } from "../validations/assignmentSchema.js";
+import { validateBody } from "../middleware/validateRequest.js";
+import { requireAppUser } from "../middleware/requireAppUser.js";
 
 const router = Router();
-
-const validateAssignment: RequestHandler = (req, res, next) => {
-
-    const result = assignmentSchema.safeParse(req.body);
-
-    if(!result.success) {
-        res.status(400).json({
-            error: "Invalid request body",
-            details: result.error.issues.map(issue => issue.message)
-        });
-        return;
-    }
-
-    req.body = result.data;
-    next();
-}
 
 const validateAssignmentId: RequestHandler = (req, res, next) => {
     const result = assignmentIdSchema.safeParse(req.params.id);
@@ -30,10 +16,15 @@ const validateAssignmentId: RequestHandler = (req, res, next) => {
     
     next();
 }
-
+// public
 router.get("/", assignmentController.getAssignments);
-router.post("/", validateAssignment, assignmentController.createAssignment);
-router.patch("/:id/complete", validateAssignmentId, assignmentController.completedAssignment);
-router.delete("/:id", validateAssignmentId, assignmentController.deleteAssignment);
+
+// signed-in - user's own assignments
+router.get("/my", requireAppUser, assignmentController.getMyAssignments);
+
+// signed-in - create, complete and delete own assignments
+router.post("/", requireAppUser, validateBody(assignmentSchema), assignmentController.createAssignment);
+router.patch("/:id/complete", requireAppUser, validateAssignmentId, assignmentController.completedAssignment);
+router.delete("/:id", requireAppUser, validateAssignmentId, assignmentController.deleteAssignment);
 
 export default router;

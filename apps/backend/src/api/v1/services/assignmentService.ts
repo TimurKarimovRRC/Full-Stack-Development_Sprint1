@@ -2,9 +2,29 @@ import { prisma } from "../../../db/prisma.js";
 
 export const assignmentService = {
 
-    // list all
-    getAllAssignments: async() => {
+    getAllAssignments: async () => {
         return await prisma.questAssignment.findMany({
+            where: {
+                userId: {
+                    in: ["legacy-assignment-owner", "seed-user-1"]
+                }
+            },
+            select: {
+                id: true,
+                questId: true,
+                adventurerId: true,
+                status: true,
+                dueDate: true,
+                completedAt: true,
+                quest: true,
+                adventurer: true
+            }
+        });
+    },
+
+    getAssignmentsByUser: async (userId: string) => {
+        return await prisma.questAssignment.findMany({
+            where: { userId },
             include: {
                 quest: true,
                 adventurer: true
@@ -12,34 +32,48 @@ export const assignmentService = {
         });
     },
 
-    // create new
-    createAssignment: async(data: { questId: number, adventurerId: number, dueDate: string}) => {
+    createAssignment: async (
+        data: {
+            questId: number,
+            adventurerId: number,
+            dueDate: string
+        },
+        userId: string
+    ) => {
         return await prisma.questAssignment.create({
             data: {
                 questId: data.questId,
                 adventurerId: data.adventurerId,
-                dueDate: new Date(data.dueDate)
+                dueDate: new Date(data.dueDate),
+                userId
             }
         });
-
     },
 
-    // mark as completed
-    completedAssignment: async(id: number) => {
-        return await prisma.questAssignment.update({
-            where: { id },
+    completedAssignment: async (id: number, userId: string) => {
+        const result = await prisma.questAssignment.updateMany({
+            where: { id, userId },
             data: {
                 status: "COMPLETED",
-                completedAt: new Date(),
+                completedAt: new Date()
             }
+        });
+
+        if (result.count === 0) {
+            return null;
+        }
+
+        return await prisma.questAssignment.findFirst({
+            where: { id, userId }
         });
     },
 
-    // remove assignment
-    deleteAssignment: async(id: number) => {
-        return await prisma.questAssignment.delete({
-            where: { id }
+    deleteAssignment: async (id: number, userId: string) => {
+        const result = await prisma.questAssignment.deleteMany({
+            where: { id, userId }
         });
+
+        return result.count > 0;
     }
 
 };
